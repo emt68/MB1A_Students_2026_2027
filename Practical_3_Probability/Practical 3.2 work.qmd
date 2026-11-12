@@ -1,0 +1,139 @@
+---
+title: "Practical 3.2 work"
+---
+Many biological processes involve an element of chance and need probability. 
+Let's run a simulation
+```{r}
+coin_toss <- sample(c("Heads", "Tails"), size = 1)
+print(coin_toss)
+```
+```{r}
+for (i in seq_len(5)) {
+  coin_toss <- sample(c("Heads", "Tails"),
+    size = 1
+  )
+  print(coin_toss)
+}
+```
+```{r}
+coin_tosses <- sample(c("Heads", "Tails"),
+  size = 5,
+  replace = TRUE
+)
+print(coin_tosses)
+```
+```{r}
+n_successes <- sum(coin_tosses == "Heads")
+print(n_successes)
+```
+We have assumed a 'fair coin' with a 50% probability of each outcome. The argument of prob - a vector of probability weight 
+```{r}
+bm_vec <- c("Bench", "Quench", "Wench")
+bm_probs <- c(0.95, 0.04, 0.01)
+
+my_sample <- sample(bm_vec,
+  size = 100,
+  replace = TRUE,
+  prob = bm_probs
+)
+print(my_sample)
+```
+```{r}
+library(tidyverse)
+library(gt)
+library(cowsay)
+set.seed(42)
+```
+
+```{r}
+combined_successes <- c()
+for (i in seq_len(1000)) {
+  is_success <- sample(c("SUCCESS", "FAILURE"),
+    size = 150,
+    replace = TRUE,
+    prob = c(0.3, 0.7)
+  )
+  n_successes <- sum(is_success == "SUCCESS")
+  combined_successes <- c(combined_successes, n_successes)
+}
+print(combined_successes)
+```
+```{r}
+df_squirrels <- tibble("N_Successful_Heists" = combined_successes)
+gt(head(df_squirrels))
+```
+Then we can create a plot showing how many squirrels had successful heists. 
+The geom_bar() function in ggplot counts how many times each value occurs in a column of a data frama and displays the results as a bar chart.
+Geom_bar() just needs the x axis to be specified, as the N_Successful_Heists column will add the y-axis.
+
+```{r}
+ggplot(
+  df_squirrels,
+  aes(
+    x = N_Successful_Heists
+  )
+) +
+  geom_bar() +
+  ggtitle("Number of Successful Heists per Squirrel - Simulated") +
+  xlab("Number of successful heists") +
+  ylab("Number of squirrels") +
+  theme_minimal()
+```
+
+Binomial distribution assumptions:
+- We have a fixed number of trials 
+- We have a binary outcome
+- Our trials are independent
+- The probability of success is constant across trials
+
+binomials are put in R using the function dbinom()
+x: calculate the number of successes
+size: number of trials 
+prob: probability of success 
+```{r}
+n <- 150
+k <- 48
+p <- 0.3
+
+prob_X_equals_k <- dbinom(k, n, p)
+print(prob_X_equals_k)
+
+```
+```{r}
+n_successes <- pull(df_squirrels, N_Successful_Heists)
+n_48 <- sum(n_successes == 48)
+print(n_48)
+```
+```{r}
+print(n_48 / 1000)
+```
+```{r}
+count_squirrels <- rbinom(n = 1000, size = 150, prob = 0.3)
+print(count_squirrels)
+```
+```{r}
+rb_df <- tibble(N_Successful_Heists = count_squirrels)
+
+ggplot(rb_df,
+       aes(x = N_Successful_Heists)) +
+  geom_bar() +
+  ggtitle("Number of Successful Heists per Squirrel - Simulated") +
+  xlab("Number of successful heists") +
+  ylab("Number of squirrels") +
+  theme_minimal()
+```
+Concepts:
+Simulation can be used to approximate stochastic processes by generating random data
+Random evens can be simulated with equal or unequal probabilities
+Repeating a stimulation produces an empirical distribution of possible outcomes
+Increasing the number of simulations generally reduces random variation in an estimate
+R provides functions both for calculating probabilities and generating random values
+
+
+Functions:
+geom_bar() creates a bar chart by counting the number of observations with each value and using this to calculate the height of the bars
+dbinom() calculates the probability of a specific number of successes from a binomial distribution
+rbinom() generates random values from a binomial distribution
+pbinom() calculates the cumulative probability of a binomial distribution
+length() returns the number of elements in an object
+geom_col() creates a bar chart using the values specified in the data to determine the heights of bars
