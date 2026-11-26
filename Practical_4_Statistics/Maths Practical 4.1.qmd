@@ -1,0 +1,97 @@
+---
+title: "Practical_4_Statistics/pollinators.qmd"
+---
+
+```{r}
+library("tidyverse")
+library("gt")
+set.seed(42)
+```
+We will be looking at:
+- Insect counts - each row represents a combination of an insect species and a sampling size, and the total number of times an insect was observed in that site, will be 0 in some cases.
+- Flower counts - each row represents a combination of a flower species and a sampling site, plus TRUE or FALSE depending if that flower was ever observed within 2m of the site.
+- Site metadata - each row represents a single 1km square sampling site. The data frame contains information about geographical location, land use and climate at sample site.
+
+Functions:
+- Can create an extra column in data frame using function mutate()
+
+```{r}
+ppg <- tibble(
+  name = c("Blossom", "Buttercup", "Bubbles"),
+  height = c(60, 62, 58)
+)
+
+gt(ppg)
+```
+
+
+```{r}
+site_metadata_exp <- site_metadata |>
+  mutate(Is_England = country == "England")
+gt(head(site_metadata_exp))
+```
+
+Comparison operators can be used with mutate:
+```{r}
+# Fixed value
+site_metadata_exp <- site_metadata_exp |>
+  mutate(new_col_2 = "hello")
+
+gt(head(site_metadata_exp))
+```
+
+
+Insect counts will be split up into just those for H.tumulorum. Logical column showing H.tumulorum is detected or undetected at each site. To do this we use the mutate() function based on the n_observed column. We can then join this with the site_metadata data frame using inner_join() and write it into a file:
+```{r}
+ht_counts <- insect_counts |>
+  filter(species == "Halictus tumulorum")
+gt(head(ht_counts))
+```
+```{r}
+ht_df <- ht_counts |>
+  mutate(detected = n_observed > 0)
+ht_df <- ht_df |>
+  inner_join(site_metadata)
+
+gt(head(ht_df))
+```
+Box plots
+```{r}
+ht_temp_df <- ht_df |>
+  select(x1km_square, detected, min_temp_coldest_month)
+gt(head(ht_temp_df))
+```
+
+```{r}
+ht_temp_summ <- ht_temp_df |>
+  group_by(detected) |>
+  summarise(
+    mean = mean(min_temp_coldest_month),
+    sd = sd(min_temp_coldest_month),
+    count = n()
+  )
+
+# Separate present and absent sites
+present <- ht_temp_summ |>
+  filter(detected == TRUE)
+
+absent <- ht_temp_summ |>
+  filter(detected == FALSE)
+gt(ht_temp_summ)
+gt(present)
+```
+So, to make a box plot we can use the function geom_boxplot().
+```{r}
+ggplot(
+  ht_df,
+  aes(x = detected, y = min_temp_coldest_month, fill = detected)
+) +
+  geom_boxplot() +
+  ggtitle("Minimum Temperature with and without H. tumulorum - Observed") +
+  xlab("Presence of H. tumulorum") +
+  ylab("Minimum temperature (°C)") +
+  theme_minimal()
+```
+Summary:
+Data frames can be sorted according to the values in a column, either in ascending - arrange() - or descending - desc() - order. 
+Also, use of nrow() to reutnr the number of rows in the data frame. 

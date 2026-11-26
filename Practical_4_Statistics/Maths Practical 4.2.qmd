@@ -1,0 +1,57 @@
+---
+title: "Practical_4_Statistics/prac4_exercises.qmd"
+---
+Hypothesis Testing
+Null hypothesis - mean minimum temperature is the same at sites where H.tumulorum is present and absent
+Alternative hypothesis - mean minimum temperature is different at sites where H.tumulorum is present and absent
+We are doing HARKing (hypothesizing after the results are known)
+
+Running stats tests through R:
+Use of ~ to specify a formula describing a relationship between variables 
+
+Test statistic: t
+Degrees of freedom: df
+p-value: p-value
+
+```{r}
+diff <- pull(present, mean) - pull(absent, mean)
+print(diff)
+```
+```{r}
+lm_ht <- lm(min_temp_coldest_month ~ detected,
+  data = ht_temp_df
+)
+summ_lm_ht <- summary(lm_ht)
+print(summ_lm_ht)
+anova_lm <- anova(lm_ht)
+anova_lm
+```
+This function gives us a lot of information, including the numbers we calculated above.
+
+The estimated intercept is our mean minimum temperature without H. tumulorum
+The estimated slope (listed as detectedTRUE) is the difference in minimum temperature with and without H. tumulorum.
+The p-value for the slope is identical to the p-value we calculated earlier with our t-test.
+We can extract the 95% confidence intervals from our linear model with the function confint() with one argument - the fitted model, lm_ht.
+
+Coefficient (slope): Estimate
+Test statistic: t value
+Degrees of freedom: residual degrees of freedom
+p-value: Pr(>|t|)
+Proportion of variation explained: Multiple R-squared
+
+```{r}
+anova_lm <- anova(lm_ht)
+anova_lm
+```
+```{r}
+SS_model <- anova_lm["detected", "Sum Sq"]
+SS_res <- anova_lm["Residuals", "Sum Sq"]
+
+prop_var <- SS_model / (SS_res + SS_model)
+print(prop_var)
+```
+```{r}
+print(summary(lm_ht))
+```
+
+
